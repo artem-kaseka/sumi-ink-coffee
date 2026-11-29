@@ -1,0 +1,1369 @@
+/* ==========================================================================
+   Sumi Brew Studio
+   Mobile-first (390x844) sumi-e ink & washi paper interactive studio
+   ========================================================================== */
+
+.brew-studio {
+  position: relative;
+  padding-block: 3rem 4rem;
+  scroll-margin-top: 4.25rem;
+  overflow-x: clip;
+}
+
+.studio-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--mobile-gutter);
+}
+
+.studio-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+}
+
+/* ==========================================================================
+   Connected Ink-Brush Step Navigation
+   ========================================================================== */
+
+.studio-nav-wrap {
+  margin-bottom: 1.5rem;
+}
+
+.studio-tablist {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--ink-hairline);
+}
+
+.studio-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.625rem 0.25rem 0.75rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 240ms var(--ease-ink);
+}
+
+.studio-tab:hover {
+  color: var(--ink);
+}
+
+.studio-tab.is-passed {
+  color: var(--ink);
+}
+
+.studio-tab.is-active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.studio-tab-label {
+  position: relative;
+  display: inline-block;
+}
+
+.studio-tab.is-passed .studio-tab-label::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: var(--ink);
+  opacity: 0.45;
+  transform: translateX(-50%);
+}
+
+.studio-tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 25%;
+  height: 6px;
+  padding-inline: 0.45rem;
+  pointer-events: none;
+  transform: translateX(0%);
+  transition: transform 380ms var(--ease-ink);
+  will-change: transform;
+}
+
+.studio-tab-brush {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--ink);
+}
+
+/* ==========================================================================
+   Main Interactive Workspace (Mobile stack -> Desktop sticky stage split)
+   ========================================================================== */
+
+.studio-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.studio-stage-column {
+  min-width: 0;
+}
+
+.studio-stage-frame {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--ink-hairline);
+  border-bottom: 1px solid var(--ink-hairline);
+  background-color: var(--paper-surface);
+  min-height: 224px;
+}
+
+.studio-composition {
+  margin-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ink-hairline);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.studio-composition-price {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.studio-middot {
+  color: var(--ink-rule);
+}
+
+.studio-controls-column {
+  min-width: 0;
+}
+
+.studio-panel {
+  min-width: 0;
+}
+
+.studio-step-prompt {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin-bottom: 0.875rem;
+}
+
+/* Ink-brush step panel reveal animations */
+.ink-panel-enter-forward {
+  animation: inkPanelEnterForward 360ms var(--ease-ink) both;
+}
+
+.ink-panel-enter-backward {
+  animation: inkPanelEnterBackward 360ms var(--ease-ink) both;
+}
+
+@keyframes inkPanelEnterForward {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes inkPanelEnterBackward {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ==========================================================================
+   Bean Selector (Open Ink Ledger with Enso Ring & Tap Ripple)
+   ========================================================================== */
+
+.bean-selector {
+  display: flex;
+  flex-direction: column;
+}
+
+.bean-option {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: start;
+  width: 100%;
+  min-height: 76px;
+  padding: 0.95rem 0.5rem 0.95rem 0.75rem;
+  background-color: transparent;
+  border: 0;
+  border-top: 1px solid var(--ink-hairline);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 260ms var(--ease-ink);
+}
+
+.bean-option:last-child {
+  border-bottom: 1px solid var(--ink-hairline);
+}
+
+.bean-option::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--vermilion);
+  transform-origin: center top;
+  transform: scaleY(0);
+  transition: transform 340ms var(--ease-ink);
+}
+
+.bean-option:hover {
+  background-color: rgba(238, 237, 231, 0.45);
+}
+
+.bean-option.is-selected {
+  background-color: rgba(238, 237, 231, 0.72);
+}
+
+.bean-option.is-selected::before {
+  transform: scaleY(1);
+}
+
+.bean-ink-ripple {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  animation: beanInkRipple 620ms var(--ease-ink) forwards;
+}
+
+@keyframes beanInkRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.04);
+    opacity: 0.2;
+  }
+  55% {
+    opacity: 0.11;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.bean-enso-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-top: 0.1rem;
+}
+
+.bean-enso-svg {
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+}
+
+.bean-enso-guide {
+  stroke: var(--ink-hairline);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  transition: stroke 260ms var(--ease-ink);
+}
+
+.bean-option:hover .bean-enso-guide {
+  stroke: var(--ink-rule);
+}
+
+.bean-enso-stroke {
+  stroke: var(--ink);
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 480ms var(--ease-ink),
+    opacity 220ms var(--ease-ink);
+}
+
+.bean-option.is-selected .bean-enso-stroke {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.bean-enso-bristle {
+  stroke: var(--ink);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 540ms var(--ease-ink) 70ms,
+    opacity 260ms var(--ease-ink) 70ms;
+}
+
+.bean-option.is-selected .bean-enso-bristle {
+  stroke-dashoffset: 0;
+  opacity: 0.55;
+}
+
+.bean-enso-dot {
+  fill: var(--vermilion);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 320ms var(--ease-ink) 90ms,
+    opacity 220ms var(--ease-ink) 90ms;
+}
+
+.bean-option.is-selected .bean-enso-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.bean-option-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.bean-option-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bean-option-name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.bean-option-delta {
+  flex-shrink: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.bean-option-meta {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.bean-option-notes {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  transition: color 240ms var(--ease-ink);
+}
+
+.bean-option.is-selected .bean-option-notes {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Roast Selector (Connected Segmented Ink Rail + Ink-Fade Detail)
+   ========================================================================== */
+
+.roast-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.roast-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ink-rule);
+  border-bottom: 1px solid var(--ink-rule);
+  background-color: transparent;
+}
+
+.roast-rail-wash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / 3);
+  pointer-events: none;
+  transform: translateX(0%);
+  transition:
+    transform 380ms var(--ease-ink),
+    background-color 360ms var(--ease-ink);
+  will-change: transform;
+}
+
+.roast-rail-rule {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 2px;
+  transition: background-color 320ms var(--ease-ink);
+}
+
+.roast-segment {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0.75rem 0.5rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink-soft);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 240ms var(--ease-ink);
+}
+
+.roast-segment + .roast-segment {
+  border-left: 1px solid var(--ink-hairline);
+}
+
+.roast-segment:hover {
+  color: var(--ink);
+}
+
+.roast-segment.is-selected {
+  color: var(--ink);
+}
+
+.roast-bean-swatch {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transform: scale(0.92);
+  transition: transform 300ms var(--ease-ink);
+}
+
+.roast-bean-swatch.is-active {
+  transform: scale(1.08);
+}
+
+.roast-segment-label {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.roast-segment.is-selected .roast-segment-label {
+  font-weight: 600;
+}
+
+.roast-detail {
+  padding-block: 0.25rem 0.5rem;
+  animation: roastDetailFade 340ms var(--ease-ink) both;
+}
+
+@keyframes roastDetailFade {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.roast-detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.roast-detail-finish {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.roast-detail-temp {
+  flex-shrink: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.roast-detail-desc {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.roast-swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.roast-swatch-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition:
+    border-color 280ms var(--ease-ink),
+    transform 280ms var(--ease-ink);
+}
+
+.roast-swatch-mark.is-active {
+  border-color: var(--vermilion);
+  transform: scale(1.06);
+}
+
+.roast-swatch-drop {
+  width: 12px;
+  height: 12px;
+  border-radius: 52% 48% 55% 45% / 48% 52% 48% 52%;
+}
+
+/* ==========================================================================
+   Coffee Type Selector (Hand-Drawn Calligraphic Vessel Icons)
+   ========================================================================== */
+
+.coffee-selector {
+  display: flex;
+  flex-direction: column;
+}
+
+.coffee-option {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: center;
+  width: 100%;
+  min-height: 82px;
+  padding: 0.9rem 0.5rem 0.9rem 0.75rem;
+  background-color: transparent;
+  border: 0;
+  border-top: 1px solid var(--ink-hairline);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 260ms var(--ease-ink);
+}
+
+.coffee-option:last-child {
+  border-bottom: 1px solid var(--ink-hairline);
+}
+
+.coffee-option::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--vermilion);
+  transform-origin: center top;
+  transform: scaleY(0);
+  transition: transform 340ms var(--ease-ink);
+}
+
+.coffee-option:hover {
+  background-color: rgba(238, 237, 231, 0.45);
+}
+
+.coffee-option.is-selected {
+  background-color: rgba(238, 237, 231, 0.72);
+}
+
+.coffee-option.is-selected::before {
+  transform: scaleY(1);
+}
+
+.coffee-vessel-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.coffee-vessel-svg {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+
+.vessel-stroke {
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  transition: stroke 260ms var(--ease-ink);
+}
+
+.vessel-stroke-detail {
+  stroke-width: 1.25;
+}
+
+.coffee-option:hover .vessel-stroke,
+.coffee-vessel-svg.is-selected .vessel-stroke {
+  stroke: var(--ink);
+}
+
+.coffee-vessel-svg.is-selected .vessel-stroke {
+  animation: vesselStrokeDraw 520ms var(--ease-ink) both;
+}
+
+.coffee-vessel-svg.is-selected .vessel-stroke-detail {
+  animation: vesselStrokeDraw 560ms var(--ease-ink) 90ms both;
+}
+
+@keyframes vesselStrokeDraw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.vessel-accent-dot {
+  fill: var(--ink-soft);
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 260ms var(--ease-ink),
+    opacity 260ms var(--ease-ink),
+    transform 320ms var(--ease-ink);
+}
+
+.coffee-vessel-svg.is-selected .vessel-accent-dot {
+  fill: var(--vermilion);
+  opacity: 1;
+  animation: vesselAccentPop 360ms var(--ease-ink) 220ms both;
+}
+
+.vessel-accent-stroke {
+  stroke: var(--ink-soft);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.65;
+  transition:
+    stroke 260ms var(--ease-ink),
+    opacity 260ms var(--ease-ink);
+}
+
+.coffee-vessel-svg.is-selected .vessel-accent-stroke {
+  stroke: var(--vermilion);
+  opacity: 1;
+  animation: vesselStrokeDraw 440ms var(--ease-ink) 180ms both;
+}
+
+@keyframes vesselAccentPop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.coffee-option-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.coffee-option-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.coffee-option-name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.coffee-option-price {
+  flex-shrink: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.coffee-option-tagline {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.42;
+  color: var(--ink-soft);
+  transition: color 240ms var(--ease-ink);
+}
+
+.coffee-option.is-selected .coffee-option-tagline {
+  color: var(--ink);
+}
+
+.coffee-option-meta {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* ==========================================================================
+   Flavor Ink Balance (Organic Sumi Brush Strokes animated via scaleX)
+   ========================================================================== */
+
+.studio-flavor-balance {
+  margin-top: 1.5rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--ink-hairline);
+}
+
+.studio-balance-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+}
+
+.studio-balance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.flavor-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.flavor-label {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.flavor-track {
+  position: relative;
+  display: block;
+  height: 14px;
+  width: 100%;
+}
+
+.flavor-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background-color: var(--ink-hairline);
+  transform: translateY(-50%);
+}
+
+.flavor-brush {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: left center;
+  transition: transform 520ms var(--ease-ink);
+  will-change: transform;
+}
+
+.flavor-brush-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.flavor-brush-acidity .flavor-brush-svg {
+  fill: var(--ink-soft);
+}
+
+.flavor-brush-acidity .flavor-brush-bristle {
+  stroke: var(--ink-soft);
+}
+
+.flavor-brush-body .flavor-brush-svg {
+  fill: var(--ink);
+}
+
+.flavor-brush-body .flavor-brush-bristle {
+  stroke: var(--ink);
+}
+
+.flavor-brush-sweetness .flavor-brush-svg {
+  fill: var(--roast-medium);
+}
+
+.flavor-brush-sweetness .flavor-brush-bristle {
+  stroke: var(--roast-medium);
+}
+
+.flavor-value {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* ==========================================================================
+   Step Footer & Primary Ink Sweep CTA
+   ========================================================================== */
+
+.studio-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.studio-primary-cta {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background-color: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 260ms var(--ease-ink),
+    border-color 260ms var(--ease-ink),
+    transform 180ms var(--ease-ink);
+}
+
+.studio-primary-cta::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--vermilion);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 320ms var(--ease-ink);
+}
+
+.studio-primary-cta:hover::after,
+.studio-primary-cta:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.studio-primary-cta:active {
+  transform: translateY(1px);
+  background-color: var(--roast-dark);
+}
+
+.studio-cta-label {
+  position: relative;
+  z-index: 1;
+}
+
+.studio-text-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  align-self: center;
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
+  background: transparent;
+  border: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 220ms var(--ease-ink);
+}
+
+.studio-text-action::after {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  right: 0.25rem;
+  bottom: 0.55rem;
+  height: 1px;
+  background-color: var(--ink);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 280ms var(--ease-ink);
+}
+
+.studio-text-action:hover,
+.studio-text-action:focus-visible {
+  color: var(--ink);
+}
+
+.studio-text-action:hover::after,
+.studio-text-action:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.studio-back-arrow {
+  width: 15px;
+  height: 15px;
+  transition: transform 240ms var(--ease-ink);
+}
+
+.studio-back-action:hover .studio-back-arrow {
+  transform: translateX(-2px);
+}
+
+/* ==========================================================================
+   Brew Cinema View
+   ========================================================================== */
+
+.studio-brew-stage {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.studio-brew-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.875rem;
+}
+
+.studio-composition-brew {
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.studio-adjust-action {
+  align-self: auto;
+  margin-left: auto;
+}
+
+.studio-cinema-frame {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--ink-rule);
+  border-bottom: 1px solid var(--ink-rule);
+  background-color: var(--paper-surface);
+}
+
+.studio-ticket-unfold {
+  margin-top: 1.75rem;
+  animation: inkPaperUnfold 520ms var(--ease-ink) both;
+}
+
+@keyframes inkPaperUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Order Ticket (Japanese Paper Bar-Slip & Vermilion Hanko Seal)
+   ========================================================================== */
+
+.order-ticket {
+  padding: 1.5rem 1.25rem;
+  background-color: var(--paper-surface);
+  border-top: 1px solid var(--ink-rule);
+  border-bottom: 1px solid var(--ink-rule);
+}
+
+.order-ticket-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ink-hairline);
+}
+
+.order-ticket-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.order-ticket-subtitle {
+  margin-top: 0.25rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.order-hanko {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--vermilion);
+  border-radius: 3px;
+  background-color: var(--vermilion-wash);
+  color: var(--vermilion);
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-3deg);
+  animation: hankoStampIn 460ms var(--ease-ink) 120ms both;
+}
+
+.order-hanko.is-confirmed {
+  background-color: var(--vermilion);
+  color: var(--paper);
+  animation: hankoConfirmStamp 380ms var(--ease-ink) both;
+}
+
+@keyframes hankoStampIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.42) rotate(-9deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+@keyframes hankoConfirmStamp {
+  0% {
+    transform: scale(1.32) rotate(-7deg);
+  }
+  60% {
+    transform: scale(0.94) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+.order-ledger {
+  margin: 0;
+}
+
+.order-ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--ink-hairline);
+}
+
+.order-ledger-row dt {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.order-ledger-row dd {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--ink);
+  text-align: right;
+}
+
+.order-ledger-total {
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--ink-rule);
+}
+
+.order-ledger-total dt {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.order-ledger-total dd {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.order-ticket-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.order-confirmation {
+  padding-block: 0.35rem;
+  animation: orderConfirmationReveal 380ms var(--ease-ink) both;
+}
+
+@keyframes orderConfirmationReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.order-confirmation-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.order-confirmation-mark {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--vermilion);
+}
+
+.order-confirmation-note {
+  margin-top: 0.25rem;
+  padding-left: 1.05rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+/* ==========================================================================
+   Responsive Scaling (Tablet >= 640px & Editorial Desktop >= 860px)
+   ========================================================================== */
+
+@media (min-width: 640px) {
+  .brew-studio {
+    padding-block: 4rem 5rem;
+  }
+
+  .studio-footer {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .studio-footer .studio-primary-cta {
+    min-width: 14rem;
+  }
+
+  .studio-text-action {
+    align-self: auto;
+  }
+
+  .order-ticket {
+    padding: 2rem 2rem;
+  }
+
+  .order-ledger {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .order-ledger-total {
+    grid-column: 1 / -1;
+  }
+
+  .order-ticket-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .order-ticket-actions .studio-primary-cta {
+    min-width: 13.5rem;
+  }
+}
+
+@media (min-width: 860px) {
+  .studio-container {
+    padding-inline: 2rem;
+  }
+
+  .studio-heading {
+    margin-bottom: 1.5rem;
+  }
+
+  .studio-nav-wrap {
+    margin-bottom: 2.25rem;
+  }
+
+  .studio-workspace {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .studio-stage-column {
+    position: sticky;
+    top: 5.25rem;
+  }
+
+  .studio-stage-frame {
+    min-height: 270px;
+  }
+
+  .studio-tab-indicator {
+    padding-inline: 1.25rem;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Preference
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-panel-enter-forward,
+  .ink-panel-enter-backward,
+  .bean-ink-ripple,
+  .roast-detail,
+  .coffee-vessel-svg.is-selected .vessel-stroke,
+  .coffee-vessel-svg.is-selected .vessel-stroke-detail,
+  .coffee-vessel-svg.is-selected .vessel-accent-dot,
+  .coffee-vessel-svg.is-selected .vessel-accent-stroke,
+  .studio-ticket-unfold,
+  .order-hanko,
+  .order-hanko.is-confirmed,
+  .order-confirmation {
+    animation: none;
+  }
+
+  .bean-ink-ripple {
+    display: none;
+  }
+
+  .studio-tab-indicator,
+  .roast-rail-wash,
+  .flavor-brush,
+  .bean-enso-stroke,
+  .bean-enso-bristle,
+  .bean-enso-dot,
+  .bean-option::before,
+  .coffee-option::before,
+  .studio-primary-cta::after,
+  .studio-text-action::after {
+    transition-duration: 0.01ms;
+  }
+}
