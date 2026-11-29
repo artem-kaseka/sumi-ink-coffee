@@ -285,107 +285,403 @@ function drawRosettaArt(
   progress: number
 ) {
   const p = clamp01(progress);
-  if (p <= 0.04) return;
+  if (p <= 0.03) return;
+
+  // Draw in true circular coffee-surface space, then project cleanly onto the 3/4 cup ellipse
+  const r = rx;
+  const aspect = ry / rx;
 
   ctx.save();
   ctx.translate(cx, cy);
+  ctx.scale(1, aspect);
 
-  // Subtle concentric latte microfoam halo
-  const haloP = clamp01(p / 0.25);
-  ctx.strokeStyle = `rgba(247, 246, 242, ${(haloP * 0.34).toFixed(3)})`;
-  ctx.lineWidth = 2.2;
+  // Subtle creamy microfoam blending halo along the outer crema margin
+  const haloP = easeOutCubic(clamp01(p / 0.32));
+  const cremaHalo = ctx.createRadialGradient(0, r * 0.05, r * 0.25, 0, r * 0.05, r * 0.94);
+  cremaHalo.addColorStop(0, `rgba(247, 246, 242, ${(haloP * 0.14).toFixed(3)})`);
+  cremaHalo.addColorStop(0.68, `rgba(196, 152, 108, ${(haloP * 0.2).toFixed(3)})`);
+  cremaHalo.addColorStop(1, 'rgba(196, 152, 108, 0)');
+  ctx.fillStyle = cremaHalo;
   ctx.beginPath();
-  ctx.ellipse(0, 0, rx * 0.72 * haloP, ry * 0.68 * haloP, 0, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+  ctx.fill();
 
-  // 6 pairs of negative-space paper-white rosetta leaf petals fanning outward
-  const leafReveal = clamp01((p - 0.14) / 0.68);
-  const totalPairs = 6;
-  for (let i = 0; i < totalPairs; i += 1) {
-    const startThreshold = i / totalPairs;
-    const localP = clamp01((leafReveal - startThreshold * 0.72) / 0.36);
-    if (localP <= 0.01) continue;
+  // Flowing curved barista rosetta wrap-around base fronds (sweeping naturally with cup curvature)
+  const frondsP = clamp01((p - 0.08) / 0.64);
+  const frondSpecs = [
+    { startY: 0.44, sweepX: 0.66, sweepY: 0.14, width: 0.13, curlY: -0.06, delay: 0.0 },
+    { startY: 0.28, sweepX: 0.62, sweepY: -0.04, width: 0.125, curlY: -0.18, delay: 0.16 },
+    { startY: 0.12, sweepX: 0.54, sweepY: -0.2, width: 0.115, curlY: -0.32, delay: 0.32 },
+    { startY: -0.04, sweepX: 0.43, sweepY: -0.34, width: 0.105, curlY: -0.44, delay: 0.48 },
+    { startY: -0.18, sweepX: 0.31, sweepY: -0.44, width: 0.09, curlY: -0.52, delay: 0.62 },
+  ];
 
-    const eased = easeOutCubic(localP);
-    const frac = i / (totalPairs - 1);
-    const yPos = lerp(ry * 0.44, -ry * 0.26, frac);
-    const spanX = lerp(rx * 0.56, rx * 0.24, frac) * eased;
-    const thickness = lerp(8.5, 5.2, frac) * eased;
+  for (let i = 0; i < frondSpecs.length; i += 1) {
+    const f = frondSpecs[i];
+    const lp = easeOutCubic(clamp01((frondsP - f.delay) / 0.38));
+    if (lp <= 0.01) continue;
+
+    const sy = f.startY * r;
+    const tipX = f.sweepX * r * lp;
+    const tipY = lerp(sy, f.sweepY * r, lp);
+    const curlY = lerp(sy, f.curlY * r, lp);
+    const w = f.width * r * lp;
 
     for (const side of [-1, 1]) {
       ctx.fillStyle = '#f7f6f2';
       ctx.beginPath();
-      ctx.moveTo(0, yPos + 1.5);
+      ctx.moveTo(0, sy + w * 0.45);
+      // Outer sweeping upper edge of the microfoam frond curving outward & up
       ctx.bezierCurveTo(
-        side * spanX * 0.38,
-        yPos - thickness * 1.15,
-        side * spanX * 0.88,
-        yPos - thickness * 0.6,
-        side * spanX,
-        yPos + thickness * 0.38
+        side * tipX * 0.38,
+        sy + w * 0.65,
+        side * tipX * 0.88,
+        tipY + w * 0.9,
+        side * tipX,
+        curlY
       );
+      // Soft feathered tip curling back inward toward the stem
       ctx.bezierCurveTo(
-        side * spanX * 0.76,
-        yPos + thickness * 1.05,
-        side * spanX * 0.32,
-        yPos + thickness * 0.62,
+        side * tipX * 0.82,
+        tipY - w * 0.45,
+        side * tipX * 0.34,
+        sy - w * 0.55,
         0,
-        yPos + 2.5
+        sy - w * 0.35
       );
       ctx.closePath();
       ctx.fill();
 
-      // Delicate dark espresso crease inside petal
-      ctx.strokeStyle = 'rgba(17, 18, 20, 0.28)';
-      ctx.lineWidth = 0.8;
+      // Delicate toasted-espresso vein separating each curved frond cleanly
+      ctx.strokeStyle = 'rgba(42, 26, 18, 0.34)';
+      ctx.lineWidth = 1.15;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(side * 3, yPos + 1);
+      ctx.moveTo(side * r * 0.05, sy + w * 0.12);
       ctx.quadraticCurveTo(
-        side * spanX * 0.5,
-        yPos - thickness * 0.15,
-        side * spanX * 0.82,
-        yPos + thickness * 0.24
+        side * tipX * 0.52,
+        lerp(sy, tipY, 0.55) + w * 0.18,
+        side * tipX * 0.84,
+        lerp(tipY, curlY, 0.68)
       );
       ctx.stroke();
     }
   }
 
-  // Top tulip heart crown + final bisecting pull-through stem stroke
-  const crownP = clamp01((p - 0.72) / 0.28);
-  if (crownP > 0.01) {
-    const ce = easeOutCubic(crownP);
+  // Plump layered barista tulip heart nestled at the upper crown
+  const heartP = easeOutCubic(clamp01((p - 0.66) / 0.24));
+  if (heartP > 0.01) {
+    const hs = heartP;
+    const hTop = -0.34 * r;
+    const hBot = -0.06 * r;
     ctx.fillStyle = '#f7f6f2';
     ctx.beginPath();
-    ctx.moveTo(0, -ry * 0.32);
+    ctx.moveTo(0, hTop);
     ctx.bezierCurveTo(
-      -rx * 0.24 * ce,
-      -ry * 0.62 * ce,
-      -rx * 0.36 * ce,
-      -ry * 0.22,
+      -0.28 * r * hs,
+      hTop - 0.28 * r * hs,
+      -0.44 * r * hs,
+      hTop + 0.06 * r * hs,
       0,
-      -ry * 0.14
+      lerp(hTop, hBot, hs)
     );
     ctx.bezierCurveTo(
-      rx * 0.36 * ce,
-      -ry * 0.22,
-      rx * 0.24 * ce,
-      -ry * 0.62 * ce,
+      0.44 * r * hs,
+      hTop + 0.06 * r * hs,
+      0.28 * r * hs,
+      hTop - 0.28 * r * hs,
       0,
-      -ry * 0.32
+      hTop
     );
+    ctx.closePath();
     ctx.fill();
 
-    // Crisp pull-through stem slicing gently down center
+    // Subtle soft espresso dimple accent at top cleft of the heart
+    ctx.strokeStyle = 'rgba(42, 26, 18, 0.28)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(0, hTop - 0.02 * r, 0.05 * r * hs, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  }
+
+  // Final crisp pull-through bisecting stem drawn swiftly from crown down to base
+  const pullP = easeInOutCubic(clamp01((p - 0.8) / 0.2));
+  if (pullP > 0.01) {
+    const startY = -0.44 * r;
+    const endY = lerp(startY, 0.54 * r, pullP);
     ctx.strokeStyle = '#f7f6f2';
     ctx.lineWidth = 2.6;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, -ry * 0.44);
-    ctx.lineTo(0, lerp(-ry * 0.44, ry * 0.48, ce));
+    ctx.moveTo(0, startY);
+    ctx.lineTo(0, endY);
+    ctx.stroke();
+
+    // Fine dark crema drag crease along center of pull-through
+    ctx.strokeStyle = 'rgba(42, 26, 18, 0.36)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(0, startY + 0.04 * r);
+    ctx.lineTo(0, endY - 0.03 * r);
     ctx.stroke();
   }
 
   ctx.restore();
+}
+
+function drawStonewareCupBase(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  rimY: number,
+  rimRx: number,
+  rimRy: number,
+  bowlDepth: number,
+  roastRgb: [number, number, number],
+  options: {
+    saucerRx: number;
+    saucerRy: number;
+    cremaTint?: number;
+    showRosetta?: number;
+    cremaRing?: boolean;
+  }
+) {
+  const [rr, rg, rb] = roastRgb;
+  const footY = rimY + bowlDepth;
+  const saucerY = footY + 3;
+
+  // Soft ink-wash table shadow beneath saucer
+  const shadowGrad = ctx.createRadialGradient(cx + 6, saucerY + 8, 12, cx + 6, saucerY + 8, options.saucerRx + 16);
+  shadowGrad.addColorStop(0, 'rgba(17, 18, 20, 0.16)');
+  shadowGrad.addColorStop(0.7, 'rgba(17, 18, 20, 0.06)');
+  shadowGrad.addColorStop(1, 'rgba(17, 18, 20, 0)');
+  ctx.fillStyle = shadowGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx + 6, saucerY + 8, options.saucerRx + 14, options.saucerRy + 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ceramic saucer body + inner recess well
+  ctx.fillStyle = '#f7f6f2';
+  ctx.strokeStyle = '#111214';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(cx, saucerY, options.saucerRx, options.saucerRy, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Subtle shaded underside lip of saucer
+  ctx.strokeStyle = 'rgba(17, 18, 20, 0.28)';
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.ellipse(cx, saucerY - 1, options.saucerRx * 0.62, options.saucerRy * 0.56, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Sculpted ceramic cup handle on the RIGHT side (clearly outside the cup wall & above saucer!)
+  const hx = cx + rimRx - 2;
+  const hy = rimY + bowlDepth * 0.22;
+  ctx.fillStyle = '#f7f6f2';
+  ctx.strokeStyle = '#111214';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.moveTo(hx, hy - 5);
+  ctx.bezierCurveTo(hx + 34, hy - 12, hx + 38, hy + 36, hx - 12, hy + 42);
+  ctx.lineTo(hx - 15, hy + 32);
+  ctx.bezierCurveTo(hx + 22, hy + 28, hx + 22, hy - 1, hx - 2, hy + 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Rounded stoneware cup bowl curving gracefully from rim down to ceramic foot
+  const footHalf = rimRx * 0.52;
+  ctx.fillStyle = '#f7f6f2';
+  ctx.strokeStyle = '#111214';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - rimRx, rimY);
+  ctx.bezierCurveTo(
+    cx - rimRx + 2,
+    rimY + bowlDepth * 0.72,
+    cx - footHalf - 10,
+    footY - 2,
+    cx - footHalf,
+    footY
+  );
+  ctx.quadraticCurveTo(cx, footY + 12, cx + footHalf, footY);
+  ctx.bezierCurveTo(
+    cx + footHalf + 10,
+    footY - 2,
+    cx + rimRx - 2,
+    rimY + bowlDepth * 0.72,
+    cx + rimRx,
+    rimY
+  );
+  ctx.closePath();
+  ctx.fill();
+
+  // Gentle sumi-e ink-wash form shading along right & lower stoneware curvature
+  ctx.save();
+  ctx.clip();
+  const bowlShade = ctx.createLinearGradient(cx - rimRx, rimY, cx + rimRx, footY);
+  bowlShade.addColorStop(0, 'rgba(17, 18, 20, 0)');
+  bowlShade.addColorStop(0.55, 'rgba(17, 18, 20, 0.03)');
+  bowlShade.addColorStop(1, 'rgba(17, 18, 20, 0.14)');
+  ctx.fillStyle = bowlShade;
+  ctx.fillRect(cx - rimRx - 4, rimY, rimRx * 2 + 8, bowlDepth + 20);
+  ctx.restore();
+
+  // Crisp outer bowl contour stroke
+  ctx.strokeStyle = '#111214';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - rimRx, rimY);
+  ctx.bezierCurveTo(
+    cx - rimRx + 2,
+    rimY + bowlDepth * 0.72,
+    cx - footHalf - 10,
+    footY - 2,
+    cx - footHalf,
+    footY
+  );
+  ctx.quadraticCurveTo(cx, footY + 12, cx + footHalf, footY);
+  ctx.bezierCurveTo(
+    cx + footHalf + 10,
+    footY - 2,
+    cx + rimRx - 2,
+    rimY + bowlDepth * 0.72,
+    cx + rimRx,
+    rimY
+  );
+  ctx.stroke();
+
+  // Thick stoneware top rim lip
+  ctx.fillStyle = '#f7f6f2';
+  ctx.beginPath();
+  ctx.ellipse(cx, rimY, rimRx, rimRy, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Rich coffee / crema liquid surface nestled inside ceramic lip
+  const liqRx = rimRx - 5.5;
+  const liqRy = Math.max(8, rimRy - 4);
+  const cremaMix = options.cremaTint ?? 0.3;
+  const liqGrad = ctx.createRadialGradient(
+    cx - liqRx * 0.14,
+    rimY - liqRy * 0.12,
+    liqRx * 0.08,
+    cx,
+    rimY,
+    liqRx
+  );
+  liqGrad.addColorStop(
+    0,
+    `rgb(${Math.round(lerp(rr, 152, cremaMix))}, ${Math.round(lerp(rg, 102, cremaMix))}, ${Math.round(lerp(rb, 64, cremaMix))})`
+  );
+  liqGrad.addColorStop(
+    0.72,
+    `rgb(${Math.round(lerp(rr, 96, cremaMix * 0.6))}, ${Math.round(lerp(rg, 62, cremaMix * 0.6))}, ${Math.round(lerp(rb, 38, cremaMix * 0.6))})`
+  );
+  liqGrad.addColorStop(1, `rgb(${rr}, ${rg}, ${rb})`);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, rimY + 0.8, liqRx, liqRy, 0, 0, Math.PI * 2);
+  ctx.fillStyle = liqGrad;
+  ctx.fill();
+  ctx.clip();
+
+  if (options.cremaRing) {
+    ctx.strokeStyle = 'rgba(247, 246, 242, 0.42)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(cx, rimY + 0.8, liqRx * 0.68, liqRy * 0.62, 0, 0.25, Math.PI * 1.48);
+    ctx.stroke();
+  }
+
+  if (typeof options.showRosetta === 'number' && options.showRosetta > 0) {
+    drawRosettaArt(ctx, cx, rimY + 0.8, liqRx - 2, liqRy - 1.5, options.showRosetta);
+  }
+  ctx.restore();
+
+  // Crisp inner glaze shadow line along back rim
+  ctx.strokeStyle = 'rgba(17, 18, 20, 0.55)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.ellipse(cx, rimY + 0.8, liqRx, liqRy, 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function drawBaristaPitcher(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  tiltRad: number
+): { spoutX: number; spoutY: number } {
+  // Local coordinates of the sharp V-pouring spout tip
+  const localSpoutX = -52;
+  const localSpoutY = -12;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(tiltRad);
+
+  // Curved brushed-steel barista handle on the back right
+  ctx.strokeStyle = '#111214';
+  ctx.lineWidth = 2.1;
+  ctx.fillStyle = '#f7f6f2';
+  ctx.beginPath();
+  ctx.moveTo(26, -24);
+  ctx.bezierCurveTo(54, -22, 56, 24, 32, 32);
+  ctx.lineTo(30, 23);
+  ctx.bezierCurveTo(44, 18, 44, -13, 24, -15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Tapered stainless frothing jug body with defined left-pointing pouring beak
+  ctx.fillStyle = '#f7f6f2';
+  ctx.strokeStyle = '#111214';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.moveTo(localSpoutX, localSpoutY);
+  ctx.quadraticCurveTo(-36, -22, -26, -32);
+  ctx.lineTo(26, -32);
+  ctx.lineTo(34, 42);
+  ctx.quadraticCurveTo(0, 48, -32, 42);
+  ctx.lineTo(-32, -2);
+  ctx.quadraticCurveTo(-40, -6, localSpoutX, localSpoutY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Subtle vertical metallic sumi-wash reflection across jug belly
+  ctx.save();
+  ctx.clip();
+  const steelGrad = ctx.createLinearGradient(-34, 0, 36, 0);
+  steelGrad.addColorStop(0, 'rgba(17, 18, 20, 0.04)');
+  steelGrad.addColorStop(0.32, 'rgba(17, 18, 20, 0)');
+  steelGrad.addColorStop(0.75, 'rgba(17, 18, 20, 0.1)');
+  steelGrad.addColorStop(1, 'rgba(17, 18, 20, 0.18)');
+  ctx.fillStyle = steelGrad;
+  ctx.fillRect(-56, -38, 100, 92);
+  ctx.restore();
+
+  ctx.stroke();
+
+  // Top rim ellipse & subtle neck crease
+  ctx.strokeStyle = 'rgba(17, 18, 20, 0.42)';
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(-26, -29);
+  ctx.quadraticCurveTo(0, -23, 26, -29);
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Compute exact world position of spout tip for seamless pouring ribbon attachment
+  const cos = Math.cos(tiltRad);
+  const sin = Math.sin(tiltRad);
+  return {
+    spoutX: x + localSpoutX * cos - localSpoutY * sin,
+    spoutY: y + localSpoutX * sin + localSpoutY * cos,
+  };
 }
 
 function drawStageGrind(
@@ -1044,22 +1340,36 @@ function drawStageExtract(
   ctx.save();
 
   if (coffeeType === 'pourover') {
-    // Gooseneck kettle continuing rhythmic spiral pour
+    // Gooseneck kettle continuing rhythmic spiral pour (with full lid knob & curved handle!)
     const spiralX = 290 + Math.cos(clock * 3.8) * 14;
     ctx.save();
-    ctx.translate(158, 72);
+    ctx.translate(158, 74);
     ctx.rotate(0.24 + Math.sin(clock * 2.2) * 0.03);
     ctx.strokeStyle = '#111214';
     ctx.lineWidth = 2;
-    ctx.fillStyle = 'rgba(247, 246, 242, 0.82)';
+    ctx.fillStyle = '#f7f6f2';
     ctx.beginPath();
-    ctx.moveTo(-42, -22);
-    ctx.lineTo(14, -26);
+    ctx.moveTo(-40, -20);
+    ctx.lineTo(14, -24);
     ctx.lineTo(20, 24);
-    ctx.lineTo(-38, 28);
+    ctx.lineTo(-36, 28);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Kettle dome lid, wooden knob & curved handle
+    ctx.beginPath();
+    ctx.moveTo(-38, -20);
+    ctx.quadraticCurveTo(-13, -33, 12, -24);
+    ctx.moveTo(-39, -12);
+    ctx.bezierCurveTo(-64, -12, -64, 22, -37, 23);
+    ctx.stroke();
+    ctx.fillStyle = '#111214';
+    ctx.beginPath();
+    ctx.arc(-13, -31, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gooseneck S-spout
     ctx.beginPath();
     ctx.moveTo(18, 14);
     ctx.bezierCurveTo(46, 14, 52, -18, 84, -22);
@@ -1294,85 +1604,61 @@ function drawStageExtract(
 
     drawSteamRibbons(ctx, 280, 178, 2, clock, 0.3 + smokeDensity * 0.5, 52);
   } else if (coffeeType === 'flatwhite') {
-    // Wide stoneware tulip cup viewed at 3/4 top angle with dark espresso ink canvas
-    const cupCx = 256;
-    const cupCy = 186;
-    const rimRx = 96;
-    const rimRy = 64;
+    // Authentic 3/4 stoneware latte cup sitting on saucer with visible bowl & right handle
+    const cupCx = 248;
+    const rimY = 166;
+    const rimRx = 78;
+    const rimRy = 35;
 
-    // Cup outer ceramic rim & handle
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(cupCx - rimRx, cupCy);
-    ctx.bezierCurveTo(cupCx - rimRx - 34, cupCy - 8, cupCx - rimRx - 34, cupCy + 34, cupCx - rimRx + 4, cupCy + 24);
-    ctx.stroke();
+    drawStonewareCupBase(ctx, cupCx, rimY, rimRx, rimRy, 72, roastRgb, {
+      saucerRx: 106,
+      saucerRy: 26,
+      cremaTint: 0.36,
+      showRosetta: stageProgress,
+    });
 
-    ctx.fillStyle = '#f7f6f2';
-    ctx.beginPath();
-    ctx.ellipse(cupCx, cupCy + 8, rimRx + 7, rimRy + 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Rich dark espresso canvas inside cup
-    const espressoGrad = ctx.createRadialGradient(cupCx, cupCy, 14, cupCx, cupCy, rimRx);
-    espressoGrad.addColorStop(
-      0,
-      `rgb(${Math.round(lerp(rr, 98, 0.22))}, ${Math.round(lerp(rg, 66, 0.22))}, ${Math.round(lerp(rb, 44, 0.22))})`
-    );
-    espressoGrad.addColorStop(1, `rgb(${rr}, ${rg}, ${rb})`);
-    ctx.fillStyle = espressoGrad;
-    ctx.beginPath();
-    ctx.ellipse(cupCx, cupCy, rimRx - 4, rimRy - 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    // Live blooming negative-space paper-white rosetta artwork
-    drawRosettaArt(ctx, cupCx, cupCy, rimRx - 10, rimRy - 8, stageProgress);
-
-    // Tilting steamed milk pitcher oscillating dynamically as it pours
-    const wiggle = stageProgress < 0.78 ? Math.sin(clock * 7.5) * 9 : 0;
+    // Barista milk pitcher tilting smoothly & wiggling left-right during frond formation, then lifting for pull-through
+    const isPullThrough = stageProgress > 0.78;
+    const wiggle = isPullThrough ? 0 : Math.sin(clock * 8.2) * 7.5;
     const pullBack = easeInOutCubic(stageProgress);
-    const spoutX = lerp(cupCx + 42, cupCx + 8, pullBack) + wiggle * 0.4;
-    const spoutY = lerp(cupCy + 16, cupCy - 26, pullBack);
-    const pitcherX = lerp(398, 376, pullBack);
-    const pitcherY = lerp(96, 78, pullBack);
+    const pitcherX = lerp(396, 376, pullBack) + wiggle * 0.25;
+    const pitcherY = lerp(84, 68, pullBack) - (isPullThrough ? (stageProgress - 0.78) * 34 : 0);
+    const tiltRad = lerp(-0.46, -0.62, pullBack);
 
-    // Continuous paper-white pouring milk ribbon from pitcher to rosetta surface
+    const { spoutX, spoutY } = drawBaristaPitcher(ctx, pitcherX, pitcherY, tiltRad);
+
+    // Target landing point sweeps across the forming rosetta petals & pulls smoothly through the heart
+    const landX = cupCx + wiggle * 0.75;
+    const landY = isPullThrough
+      ? lerp(rimY - 12, rimY + 14, (stageProgress - 0.78) / 0.22)
+      : lerp(rimY + 11, rimY - 11, clamp01(stageProgress / 0.78));
+
+    // Silky microfoam milk stream flowing cleanly from the exact pitcher spout tip into the espresso
     ctx.save();
-    ctx.strokeStyle = '#f7f6f2';
-    ctx.lineWidth = 5.4;
     ctx.lineCap = 'round';
+    const streamW = isPullThrough ? 3.2 : 5.2;
+
+    // Delicate dark edge contour for ink legibility on light paper
+    ctx.strokeStyle = 'rgba(17, 18, 20, 0.34)';
+    ctx.lineWidth = streamW + 1.8;
     ctx.beginPath();
-    ctx.moveTo(pitcherX - 38, pitcherY + 26);
-    ctx.quadraticCurveTo(pitcherX - 58, lerp(pitcherY + 48, spoutY, 0.55), spoutX, spoutY);
+    ctx.moveTo(spoutX, spoutY);
+    ctx.quadraticCurveTo(spoutX - 18, lerp(spoutY, landY, 0.45), landX, landY);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(17, 18, 20, 0.38)';
-    ctx.lineWidth = 1.2;
+    // Pure creamy paper-white silk stream core
+    ctx.strokeStyle = '#f7f6f2';
+    ctx.lineWidth = streamW;
+    ctx.beginPath();
+    ctx.moveTo(spoutX, spoutY);
+    ctx.quadraticCurveTo(spoutX - 18, lerp(spoutY, landY, 0.45), landX, landY);
     ctx.stroke();
-    ctx.restore();
 
-    // Milk pitcher silhouette
-    ctx.save();
-    ctx.translate(pitcherX, pitcherY);
-    ctx.rotate(-0.56 - pullBack * 0.14);
-    ctx.fillStyle = 'rgba(247, 246, 242, 0.92)';
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.1;
+    // Soft impact ripple halo where milk stream meets espresso surface
+    ctx.strokeStyle = 'rgba(247, 246, 242, 0.65)';
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.moveTo(-42, 0);
-    ctx.lineTo(14, -36);
-    ctx.lineTo(54, 18);
-    ctx.lineTo(-4, 52);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(38, -4);
-    ctx.bezierCurveTo(64, 6, 56, 40, 24, 36);
+    ctx.ellipse(landX, landY, 8 + Math.sin(clock * 14) * 2, 3.2, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   } else {
@@ -1528,164 +1814,91 @@ function drawStageFinish(
   ctx.translate(0, (1 - enter) * 8);
 
   if (coffeeType === 'pourover') {
-    // Finished hero warm ceramic tasting cup + glass server silhouette beside it
-    ctx.strokeStyle = 'rgba(17, 18, 20, 0.36)';
-    ctx.lineWidth = 1.7;
+    // Graceful glass server carafe with spout & handle resting softly behind on the left
+    ctx.save();
+    ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, 0.78)`;
     ctx.beginPath();
-    ctx.moveTo(156, 152);
-    ctx.lineTo(208, 152);
-    ctx.lineTo(224, 256);
-    ctx.quadraticCurveTo(182, 266, 140, 256);
-    ctx.closePath();
-    ctx.stroke();
-
-    // Dark brewed reserve in server
-    ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, 0.72)`;
-    ctx.beginPath();
-    ctx.moveTo(148, 214);
-    ctx.lineTo(216, 214);
-    ctx.lineTo(222, 254);
-    ctx.quadraticCurveTo(182, 263, 142, 254);
+    ctx.moveTo(132, 208);
+    ctx.quadraticCurveTo(166, 212, 200, 208);
+    ctx.lineTo(207, 250);
+    ctx.quadraticCurveTo(166, 260, 125, 250);
     ctx.closePath();
     ctx.fill();
 
-    // Hero warm ceramic cup foreground
-    ctx.fillStyle = '#f7f6f2';
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.3;
+    ctx.strokeStyle = 'rgba(17, 18, 20, 0.45)';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(246, 174);
-    ctx.lineTo(366, 174);
-    ctx.lineTo(356, 256);
-    ctx.quadraticCurveTo(306, 272, 256, 256);
+    ctx.moveTo(138, 146);
+    ctx.quadraticCurveTo(166, 152, 194, 146);
+    ctx.lineTo(209, 250);
+    ctx.quadraticCurveTo(166, 261, 123, 250);
     ctx.closePath();
-    ctx.fill();
     ctx.stroke();
-
-    // Dark clarified coffee surface
-    ctx.fillStyle = `rgb(${rr}, ${rg}, ${rb})`;
+    // Server curved glass handle
     ctx.beginPath();
-    ctx.ellipse(306, 174, 58, 10, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 1.7;
+    ctx.moveTo(136, 162);
+    ctx.bezierCurveTo(106, 166, 106, 224, 128, 228);
     ctx.stroke();
+    ctx.restore();
 
-    // Specular paper sheen curve on coffee surface
-    ctx.strokeStyle = 'rgba(247, 246, 242, 0.5)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(306, 174, 40, Math.PI * 1.12, Math.PI * 1.54);
-    ctx.stroke();
+    // Sculpted ceramic tasting cup with clarified dark filter coffee
+    drawStonewareCupBase(ctx, 316, 170, 62, 17, 74, roastRgb, {
+      saucerRx: 86,
+      saucerRy: 19,
+      cremaTint: 0.14,
+      cremaRing: true,
+    });
 
-    // Ceramic handle & saucer line
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(363, 190);
-    ctx.bezierCurveTo(398, 192, 396, 238, 359, 238);
-    ctx.moveTo(224, 266);
-    ctx.quadraticCurveTo(306, 278, 390, 266);
-    ctx.stroke();
-
-    drawSteamRibbons(ctx, 306, 156, 4, clock, 0.45 + smokeDensity * 0.6, 94);
+    drawSteamRibbons(ctx, 316, 146, 4, clock, 0.45 + smokeDensity * 0.6, 92);
   } else if (coffeeType === 'espresso') {
-    // Finished hero demitasse with lush hazelnut-ink velvet crema crown
-    ctx.fillStyle = '#f7f6f2';
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.3;
-    ctx.beginPath();
-    ctx.moveTo(212, 168);
-    ctx.lineTo(348, 168);
-    ctx.lineTo(334, 252);
-    ctx.quadraticCurveTo(280, 268, 226, 252);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    // Finished hero Italian stoneware demitasse with lush marbled hazelnut crema
+    drawStonewareCupBase(ctx, 272, 168, 60, 18, 72, roastRgb, {
+      saucerRx: 88,
+      saucerRy: 21,
+      cremaTint: 0.48,
+      cremaRing: true,
+    });
 
-    // Layered crema ellipse
-    const cremaGrad = ctx.createRadialGradient(274, 166, 8, 280, 168, 66);
-    cremaGrad.addColorStop(
-      0,
-      `rgb(${Math.round(lerp(rr, 178, 0.48))}, ${Math.round(lerp(rg, 126, 0.48))}, ${Math.round(lerp(rb, 80, 0.48))})`
-    );
-    cremaGrad.addColorStop(1, `rgb(${rr}, ${rg}, ${rb})`);
-    ctx.fillStyle = cremaGrad;
-    ctx.beginPath();
-    ctx.ellipse(280, 168, 66, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 1.75;
-    ctx.stroke();
-
-    // Swirling crema tiger-ring lines
-    ctx.strokeStyle = 'rgba(247, 246, 242, 0.45)';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.ellipse(280, 168, 42, 7.5, 0, 0.3, Math.PI * 1.45);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(345, 184);
-    ctx.bezierCurveTo(386, 186, 384, 236, 338, 236);
-    ctx.moveTo(176, 264);
-    ctx.quadraticCurveTo(280, 280, 384, 264);
-    ctx.stroke();
-
-    drawSteamRibbons(ctx, 280, 148, 3, clock, 0.4 + smokeDensity * 0.55, 86);
+    drawSteamRibbons(ctx, 272, 144, 3, clock, 0.4 + smokeDensity * 0.55, 86);
   } else if (coffeeType === 'flatwhite') {
-    // Hero stoneware tulip cup showcasing completed silky rosetta artwork
-    const cx = 280;
-    const cy = 186;
-    const rx = 86;
-    const ry = 54;
+    // Hero 3/4 stoneware tulip cup showcasing completed barista rosetta artwork (same perspective & right handle as pour!)
+    const cx = 270;
+    const rimY = 166;
+    const rimRx = 78;
+    const rimRy = 35;
 
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(cx + rx, cy - 4);
-    ctx.bezierCurveTo(cx + rx + 34, cy - 8, cx + rx + 34, cy + 34, cx + rx - 4, cy + 26);
-    ctx.stroke();
+    drawStonewareCupBase(ctx, cx, rimY, rimRx, rimRy, 72, roastRgb, {
+      saucerRx: 108,
+      saucerRy: 26,
+      cremaTint: 0.36,
+      showRosetta: 1,
+    });
 
-    ctx.fillStyle = '#f7f6f2';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 12, rx + 26, ry + 14, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(17, 18, 20, 0.35)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    ctx.fillStyle = '#f7f6f2';
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.3;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 4, rx + 5, ry + 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = `rgb(${rr}, ${rg}, ${rb})`;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx - 4, ry - 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    drawRosettaArt(ctx, cx, cy, rx - 10, ry - 8, 1);
-    drawSteamRibbons(ctx, cx, cy - ry - 4, 3, clock, 0.35 + smokeDensity * 0.45, 72);
+    drawSteamRibbons(ctx, cx, rimY - rimRy - 8, 3, clock, 0.36 + smokeDensity * 0.46, 74);
   } else {
-    // Chilled Kyoto glass with jewel-dark cold brew, floating ice cubes, and gliding condensation beads
-    const left = 224;
-    const right = 336;
+    // Chilled Kyoto glass with 3/4 elliptical crystal rim, heavy glass base, floating ice, and gliding condensation
+    const cx = 280;
+    const topRx = 56;
+    const botRx = 49;
     const topY = 104;
-    const bottomY = 266;
+    const bottomY = 262;
+    const rimRy = 10;
+
+    // Subtle ink-wash table shadow
+    const glassShadow = ctx.createRadialGradient(cx + 4, bottomY + 10, 8, cx + 4, bottomY + 10, botRx + 18);
+    glassShadow.addColorStop(0, 'rgba(17, 18, 20, 0.16)');
+    glassShadow.addColorStop(1, 'rgba(17, 18, 20, 0)');
+    ctx.fillStyle = glassShadow;
+    ctx.beginPath();
+    ctx.ellipse(cx + 4, bottomY + 10, botRx + 16, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(left, topY);
-    ctx.lineTo(right, topY);
-    ctx.lineTo(right - 6, bottomY);
-    ctx.quadraticCurveTo(280, bottomY + 10, left + 6, bottomY);
+    ctx.moveTo(cx - topRx, topY);
+    ctx.lineTo(cx + topRx, topY);
+    ctx.lineTo(cx + botRx, bottomY - 12);
+    ctx.quadraticCurveTo(cx, bottomY, cx - botRx, bottomY - 12);
     ctx.closePath();
     ctx.clip();
 
@@ -1693,36 +1906,64 @@ function drawStageFinish(
     chilledGrad.addColorStop(0, `rgba(${rr}, ${rg}, ${rb}, 0.78)`);
     chilledGrad.addColorStop(1, `rgba(${rr}, ${rg}, ${rb}, 0.96)`);
     ctx.fillStyle = chilledGrad;
-    ctx.fillRect(left - 6, 128, right - left + 12, bottomY - 120);
+    ctx.fillRect(cx - topRx - 4, 130, topRx * 2 + 8, bottomY - 120);
 
-    // Floating ice cubes resting near meniscus
+    // Floating faceted ice cubes resting near meniscus
     drawFacetedIceCube(ctx, 256, 152 + Math.sin(clock * 1.1) * 1.4, 34, -0.14, 0.7);
     drawFacetedIceCube(ctx, 304, 156 + Math.cos(clock * 1.0) * 1.4, 34, 0.2, 0.7);
     drawFacetedIceCube(ctx, 278, 198, 32, 0.06, 0.8);
+
+    // Liquid top meniscus surface ellipse
+    ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, 0.42)`;
+    ctx.beginPath();
+    ctx.ellipse(cx, 130, topRx - 2, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
-    // Heavy glass walls & thick crystal base
-    ctx.strokeStyle = '#111214';
-    ctx.lineWidth = 2.2;
+    // Heavy thick crystal glass base
+    ctx.fillStyle = 'rgba(247, 246, 242, 0.52)';
     ctx.beginPath();
-    ctx.moveTo(left, topY);
-    ctx.lineTo(right, topY);
-    ctx.lineTo(right - 6, bottomY);
-    ctx.quadraticCurveTo(280, bottomY + 10, left + 6, bottomY);
+    ctx.moveTo(cx - botRx, bottomY - 12);
+    ctx.quadraticCurveTo(cx, bottomY, cx + botRx, bottomY - 12);
+    ctx.lineTo(cx + botRx - 1, bottomY);
+    ctx.quadraticCurveTo(cx, bottomY + 12, cx - botRx + 1, bottomY);
     ctx.closePath();
+    ctx.fill();
+
+    // Crisp glass walls & 3/4 elliptical crystal rim
+    ctx.strokeStyle = '#111214';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(cx - topRx, topY);
+    ctx.lineTo(cx - botRx, bottomY);
+    ctx.quadraticCurveTo(cx, bottomY + 12, cx + botRx, bottomY);
+    ctx.lineTo(cx + topRx, topY);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(247, 246, 242, 0.45)';
-    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(left + 12, topY + 14);
-    ctx.lineTo(left + 15, bottomY - 16);
+    ctx.ellipse(cx, topY, topRx, rimRy, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner heavy-base glass thickness line
+    ctx.strokeStyle = 'rgba(17, 18, 20, 0.34)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(cx - botRx + 3, bottomY - 12);
+    ctx.quadraticCurveTo(cx, bottomY - 2, cx + botRx - 3, bottomY - 12);
+    ctx.stroke();
+
+    // Specular paper sheen along left crystal wall
+    ctx.strokeStyle = 'rgba(247, 246, 242, 0.56)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx - topRx + 12, topY + 16);
+    ctx.lineTo(cx - botRx + 12, bottomY - 18);
     ctx.stroke();
 
     // Gliding chilled condensation beads along the glass exterior
     for (let i = 0; i < condensation.length; i += 1) {
       const bead = condensation[i];
-      ctx.fillStyle = 'rgba(247, 246, 242, 0.82)';
+      ctx.fillStyle = 'rgba(247, 246, 242, 0.86)';
       ctx.strokeStyle = 'rgba(17, 18, 20, 0.56)';
       ctx.lineWidth = 1;
       ctx.beginPath();
