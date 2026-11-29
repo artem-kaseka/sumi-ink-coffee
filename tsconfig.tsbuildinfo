@@ -1,1 +1,0 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/components/BrewStudio.tsx","./src/components/InkBrewCinema.tsx","./src/components/InkCanvasBackdrop.tsx","./src/components/InkTransitionCurtain.tsx","./src/components/InkVesselPreview.tsx","./src/data/coffeeData.ts","./src/types/coffee.ts"],"version":"5.9.3"}
