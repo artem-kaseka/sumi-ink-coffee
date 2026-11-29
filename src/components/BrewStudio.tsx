@@ -205,7 +205,7 @@ export function BrewStudio({
     }
 
     onStepChange(nextStep);
-    if (nextStep === 'brew') {
+    if (nextStep === 'brew' || window.innerWidth < 860) {
       scrollStudioIntoView();
     }
   };
@@ -297,7 +297,7 @@ export function BrewStudio({
     >
       <div className="studio-container">
         <h2 id="studio-heading" className="studio-heading">
-          Craft your cup
+          Compose your brew
         </h2>
 
         <div className="studio-nav-wrap">

@@ -151,6 +151,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  background-color: var(--paper);
+  isolation: isolate;
 }
 
 .hero-atmosphere {
@@ -158,7 +160,7 @@
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 0;
+  background-color: var(--paper);
 }
 
 .hero-branch-wrap {
@@ -167,7 +169,8 @@
   right: -1.5rem;
   width: min(58vw, 14.25rem);
   aspect-ratio: 4 / 3;
-  opacity: 0.5;
+  opacity: 0.62;
+  mix-blend-mode: multiply;
   -webkit-mask-image: radial-gradient(
     ellipse 82% 78% at 80% 24%,
     #000 44%,
@@ -186,7 +189,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  mix-blend-mode: multiply;
 }
 
 .hero-ink-strokes {
@@ -378,7 +380,8 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background-color: transparent;
+  background-color: var(--paper);
+  isolation: isolate;
 }
 
 .origin-plate.is-fallback {
@@ -546,8 +549,10 @@
   transform: scaleY(1);
 }
 
-.menu-ledger-item:hover {
-  background-color: rgba(17, 18, 20, 0.025);
+@media (hover: hover) {
+  .menu-ledger-item:hover {
+    background-color: rgba(17, 18, 20, 0.025);
+  }
 }
 
 .menu-ledger-row {
@@ -592,8 +597,10 @@
   outline-offset: -2px;
 }
 
-.menu-ledger-item:hover .menu-row-link {
-  color: var(--vermilion-dark);
+@media (hover: hover) {
+  .menu-ledger-item:hover .menu-row-link {
+    color: var(--vermilion-dark);
+  }
 }
 
 .menu-row-meta {
@@ -635,9 +642,11 @@
     color 240ms var(--ease-ink);
 }
 
-.menu-ledger-item:hover .menu-row-arrow {
-  transform: translateX(3px);
-  color: var(--vermilion);
+@media (hover: hover) {
+  .menu-ledger-item:hover .menu-row-arrow {
+    transform: translateX(3px);
+    color: var(--vermilion);
+  }
 }
 
 /* Minimalist Ink Visit Footer */

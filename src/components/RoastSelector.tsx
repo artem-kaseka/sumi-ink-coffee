@@ -102,7 +102,6 @@ export function RoastSelector({ selectedRoast, onSelect, onBurst }: RoastSelecto
 
   const indicatorStyle: CSSProperties = {
     transform: `translateX(${activeIndex * 100}%)`,
-    backgroundColor: activeRoast.washColor,
   };
 
   return (
@@ -111,7 +110,7 @@ export function RoastSelector({ selectedRoast, onSelect, onBurst }: RoastSelecto
         <span className="roast-rail-wash" style={indicatorStyle} aria-hidden="true">
           <span
             className="roast-rail-rule"
-            style={{ backgroundColor: activeRoast.beanColor }}
+            style={{ backgroundColor: 'var(--vermilion)' }}
           />
         </span>
 

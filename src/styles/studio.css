@@ -439,20 +439,19 @@
   left: 0;
   width: calc(100% / 3);
   pointer-events: none;
+  background-color: var(--paper-surface);
   transform: translateX(0%);
-  transition:
-    transform 380ms var(--ease-ink),
-    background-color 360ms var(--ease-ink);
+  transition: transform 380ms var(--ease-ink);
   will-change: transform;
 }
 
 .roast-rail-rule {
   position: absolute;
-  left: 10%;
-  right: 10%;
+  left: 12%;
+  right: 12%;
   bottom: 0;
-  height: 2px;
-  transition: background-color 320ms var(--ease-ink);
+  height: 2.5px;
+  background-color: var(--vermilion);
 }
 
 .roast-segment {
