@@ -26,7 +26,7 @@ export const BEANS: BeanOption[] = [
     notes: 'White jasmine, bergamot peel, crisp peach',
     story:
       'High-altitude heirloom lots washed in cold mountain spring water for tea-like clarity and lifted citrus aromatics.',
-    image: '/images/origin-ethiopia.png',
+    image: `${import.meta.env.BASE_URL}images/origin-ethiopia.png`,
     inkTint: '#25323D',
     acidityBase: 86,
     bodyBase: 46,
@@ -42,7 +42,7 @@ export const BEANS: BeanOption[] = [
     notes: 'Roasted hazelnut, panela cane, ripe plum',
     story:
       'Grown on steep Andean volcanic soils and slow-dried in mucilage for rounded caramel sweetness and supple structure.',
-    image: '/images/origin-colombia.png',
+    image: `${import.meta.env.BASE_URL}images/origin-colombia.png`,
     inkTint: '#2E2622',
     acidityBase: 64,
     bodyBase: 72,
@@ -58,7 +58,7 @@ export const BEANS: BeanOption[] = [
     notes: 'Dark cacao, cedar bark, crushed cardamom',
     story:
       'Traditional wet-hulled lots yielding velvety weight, low acidity, and resonant bittersweet spice.',
-    image: '/images/origin-sumatra.png',
+    image: `${import.meta.env.BASE_URL}images/origin-sumatra.png`,
     inkTint: '#1E2421',
     acidityBase: 36,
     bodyBase: 92,
@@ -74,7 +74,7 @@ export const BEANS: BeanOption[] = [
     notes: 'Blackcurrant jam, hibiscus, blood orange',
     story:
       'SL28 and SL34 varietals double-fermented in red volcanic clay basins for sparkling berry saturation and clean finish.',
-    image: '/images/origin-kenya.png',
+    image: `${import.meta.env.BASE_URL}images/origin-kenya.png`,
     inkTint: '#331F24',
     acidityBase: 92,
     bodyBase: 62,

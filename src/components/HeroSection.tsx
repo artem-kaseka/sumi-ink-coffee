@@ -21,7 +21,7 @@ export function HeroSection({ onBeginBrew }: HeroSectionProps) {
         {!branchImgFailed && (
           <div className="hero-branch-wrap">
             <img
-              src="/images/hero-branch.png"
+              src={`${import.meta.env.BASE_URL}images/hero-branch.png`}
               alt=""
               className="hero-branch-img"
               decoding="async"
